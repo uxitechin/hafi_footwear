@@ -222,6 +222,42 @@
             text-align: right;
         }
 
+        .gst-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .gst-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gst-percent-input {
+            width: 60px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .gst-amount-display {
+            width: 90px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+            background: #f5f5f5;
+        }
+
+        .percent-symbol {
+            font-weight: 600;
+            color: #555;
+        }
+
         /* Button Group */
         .btn-group {
             display: flex;
@@ -738,13 +774,21 @@
                             <label>Discount:</label>
                             <input type="number" id="discount" placeholder="0.00" step="0.01">
                         </div>
-                        <div class="total-row">
+                        <div class="gst-row">
                             <label>SGST:</label>
-                            <input type="number" id="sgst" placeholder="0.00" step="0.01">
+                            <div class="gst-inputs">
+                                <input type="number" class="gst-percent-input" id="sgstPercent" placeholder="%" step="0.01" oninput="calculateSGST()">
+                                <span class="percent-symbol">%</span>
+                                <input type="number" class="gst-amount-display" id="sgst" placeholder="0.00" step="0.01" readonly>
+                            </div>
                         </div>
-                        <div class="total-row">
+                        <div class="gst-row">
                             <label>CGST:</label>
-                            <input type="number" id="cgst" placeholder="0.00" step="0.01">
+                            <div class="gst-inputs">
+                                <input type="number" class="gst-percent-input" id="cgstPercent" placeholder="%" step="0.01" oninput="calculateCGST()">
+                                <span class="percent-symbol">%</span>
+                                <input type="number" class="gst-amount-display" id="cgst" placeholder="0.00" step="0.01" readonly>
+                            </div>
                         </div>
                         <div class="total-row">
                             <label>Grand Amount:</label>
@@ -820,6 +864,34 @@
             calculateGrandTotal();
         }
 
+        // Calculate SGST from percentage
+        function calculateSGST() {
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const taxableAmount = total - discount;
+            const sgstPercent = parseFloat(document.getElementById('sgstPercent').value) || 0;
+            const sgstAmount = (taxableAmount * sgstPercent) / 100;
+            document.getElementById('sgst').value = sgstAmount.toFixed(2);
+            calculateGrandTotal();
+        }
+
+        // Calculate CGST from percentage
+        function calculateCGST() {
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const taxableAmount = total - discount;
+            const cgstPercent = parseFloat(document.getElementById('cgstPercent').value) || 0;
+            const cgstAmount = (taxableAmount * cgstPercent) / 100;
+            document.getElementById('cgst').value = cgstAmount.toFixed(2);
+            calculateGrandTotal();
+        }
+
+        // Recalculate GST when total or discount changes
+        function recalculateGST() {
+            calculateSGST();
+            calculateCGST();
+        }
+
         // Calculate grand total
         function calculateGrandTotal() {
             const total = parseFloat(document.getElementById('total').value) || 0;
@@ -888,7 +960,9 @@
             const lrNo = document.getElementById('lrNo').value;
             const total = document.getElementById('total').value;
             const discount = document.getElementById('discount').value;
+            const sgstPercent = document.getElementById('sgstPercent').value;
             const sgst = document.getElementById('sgst').value;
+            const cgstPercent = document.getElementById('cgstPercent').value;
             const cgst = document.getElementById('cgst').value;
             const grandTotal = document.getElementById('grandTotal').value;
 
@@ -1003,8 +1077,8 @@
                                 <table style="width: 100%; font-size: 11px;">
                                     <tr><td style="padding: 3px 0;"><strong>Total</strong></td><td style="padding: 3px 0; text-align: right;">: ${total || '.....................'}</td></tr>
                                     <tr><td style="padding: 3px 0;"><strong>Discount</strong></td><td style="padding: 3px 0; text-align: right;">: ${discount || '.....................'}</td></tr>
-                                    <tr><td style="padding: 3px 0;"><strong>SGST</strong></td><td style="padding: 3px 0; text-align: right;">: ${sgst || '.....................'}</td></tr>
-                                    <tr><td style="padding: 3px 0;"><strong>CGST</strong></td><td style="padding: 3px 0; text-align: right;">: ${cgst || '.....................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>SGST</strong> ${sgstPercent ? sgstPercent + '%' : ''}</td><td style="padding: 3px 0; text-align: right;">: ${sgst || '.....................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>CGST</strong> ${cgstPercent ? cgstPercent + '%' : ''}</td><td style="padding: 3px 0; text-align: right;">: ${cgst || '.....................'}</td></tr>
                                     <tr style="border-top: 1px solid #000;"><td style="padding: 5px 0; font-weight: bold;"><strong>Grand Amount</strong></td><td style="padding: 5px 0; text-align: right; font-weight: bold;">: ₹${grandTotal || '.....................'}</td></tr>
                                 </table>
                                 <div style="text-align: right; margin-top: 15px; font-style: italic;">For <strong>Prince Foot Wear</strong></div>
@@ -1137,11 +1211,13 @@
             initializeItemsTable();
             setDefaultDate();
             
-            // Add event listeners for total, discount, sgst, cgst - use 'input' for real-time updates
-            document.getElementById('total').addEventListener('input', calculateGrandTotal);
-            document.getElementById('discount').addEventListener('input', calculateGrandTotal);
-            document.getElementById('sgst').addEventListener('input', calculateGrandTotal);
-            document.getElementById('cgst').addEventListener('input', calculateGrandTotal);
+            // Add event listeners for total and discount - recalculate GST when these change
+            document.getElementById('total').addEventListener('input', function() {
+                recalculateGST();
+            });
+            document.getElementById('discount').addEventListener('input', function() {
+                recalculateGST();
+            });
         });
     </script>
 </body>
