@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prince Foot Wear - Invoice Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-header h1::before {
+            content: "👟";
+            font-size: 1.8rem;
+        }
+
+        .btn-new-form {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-new-form:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 30px;
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Items Table */
+        .items-table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .items-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 8px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .items-table td {
+            padding: 8px 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .items-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .items-table input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .sl-no {
+            background: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+            width: 40px;
+        }
+
+        /* Totals Section */
+        .totals-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .bank-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .bank-details h4 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .bank-info {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .totals-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .total-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #667eea;
+        }
+
+        .total-row input {
+            width: 120px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+
+        /* Button Group */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.4);
+        }
+
+        /* Preview Action Bar */
+        .preview-action-bar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .preview-action-bar.bottom {
+            margin-bottom: 0;
+            margin-top: 20px;
+        }
+
+        .preview-action-bar h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .preview-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-new-form-preview {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-new-form-preview:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Preview Section */
+        .preview-container {
+            display: none;
+            padding: 20px;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .form-container.hidden {
+            display: none;
+        }
+
+        /* Invoice Preview */
+        .invoice-preview {
+            background: white;
+            border: 2px solid #333;
+            padding: 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 12px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .invoice-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            border-bottom: 2px solid #333;
+        }
+
+        .invoice-header-left {
+            padding: 8px;
+            border-right: 1px solid #333;
+            font-size: 11px;
+        }
+
+        .invoice-header-center {
+            padding: 8px 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            border-right: 1px solid #333;
+        }
+
+        .invoice-header-right {
+            padding: 8px;
+            font-size: 11px;
+        }
+
+        .company-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 2px solid #333;
+        }
+
+        .company-info {
+            padding: 10px;
+            border-right: 1px solid #333;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .company-address {
+            font-size: 11px;
+        }
+
+        .customer-info {
+            padding: 10px;
+            font-size: 11px;
+        }
+
+        .customer-info div {
+            margin-bottom: 3px;
+        }
+
+        .items-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .items-preview-table th {
+            background: #f0f0f0;
+            border: 1px solid #333;
+            padding: 6px 4px;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .items-preview-table td {
+            border: 1px solid #333;
+            padding: 4px;
+            text-align: center;
+            font-size: 11px;
+            height: 22px;
+            word-wrap: break-word;
+        }
+
+        .invoice-footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 2px solid #333;
+        }
+
+        .footer-left {
+            padding: 10px;
+            border-right: 1px solid #333;
+        }
+
+        .footer-right {
+            padding: 10px;
+        }
+
+        .bank-details-preview h4 {
+            font-size: 12px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 3px;
+        }
+
+        .bank-details-preview p {
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+
+        .totals-preview div {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: 11px;
+        }
+
+        .terms-section {
+            padding: 10px;
+            border-top: 1px solid #333;
+            font-size: 10px;
+        }
+
+        .terms-section h4 {
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .terms-section p {
+            margin-bottom: 2px;
+        }
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-top: 1px solid #333;
+            text-align: center;
+            padding: 15px 10px;
+            font-size: 11px;
+        }
+
+        .signature-section div {
+            border-top: 1px solid #333;
+            margin-top: 30px;
+            padding-top: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .app-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+
+            .form-container {
+                padding: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .totals-section {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .preview-action-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .preview-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .preview-buttons .btn {
+                width: 100%;
+            }
+
+            .invoice-header {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-header-left,
+            .invoice-header-center,
+            .invoice-header-right {
+                border-right: none;
+                border-bottom: 1px solid #333;
+            }
+
+            .company-section {
+                grid-template-columns: 1fr;
+            }
+
+            .company-info {
+                border-right: none;
+                border-bottom: 1px solid #333;
+            }
+
+            .invoice-footer {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-left {
+                border-right: none;
+                border-bottom: 1px solid #333;
+            }
+
+            .signature-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .app-header, .btn-group {
+                display: none !important;
+            }
+        }
+
+        .ganesh-logo {
+            font-size: 40px;
+            color: #8B4513;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- App Header -->
+        <div class="app-header">
+            <h1>Prince Foot Wear - Invoice Generator</h1>
+            <button class="btn-new-form" onclick="newForm()">🔄 New Form</button>
+        </div>
+
+        <!-- Form View -->
+        <div class="form-container" id="formView">
+            <!-- Invoice Details -->
+            <div class="form-section">
+                <div class="section-title">📋 Invoice Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Invoice No.</label>
+                        <input type="text" id="invoiceNo" placeholder="Enter Invoice Number">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="invoiceDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Type</label>
+                        <select id="paymentType">
+                            <option value="CASH">CASH</option>
+                            <option value="CREDIT">CREDIT</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Details -->
+            <div class="form-section">
+                <div class="section-title">👤 Customer Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name (To)</label>
+                        <input type="text" id="customerName" placeholder="Enter Customer Name">
+                    </div>
+                    <div class="form-group">
+                        <label>GST No.</label>
+                        <input type="text" id="customerGst" placeholder="Enter GST Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" id="customerState" placeholder="Enter State">
+                    </div>
+                    <div class="form-group">
+                        <label>State Code</label>
+                        <input type="text" id="stateCode" placeholder="Enter Code">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Transport</label>
+                        <input type="text" id="transport" placeholder="Enter Transport">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="text" id="transportQty" placeholder="Enter Qty">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cell No.</label>
+                        <input type="text" id="customerCell" placeholder="Enter Cell Number">
+                    </div>
+                    <div class="form-group">
+                        <label>L.R. No.</label>
+                        <input type="text" id="lrNo" placeholder="Enter L.R. Number">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <div class="form-section">
+                <div class="section-title">📦 Items Details</div>
+                <div class="items-table-container">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">SL.</th>
+                                <th style="width: 80px;">HSN Code</th>
+                                <th>Description of Goods</th>
+                                <th style="width: 70px;">Colour</th>
+                                <th style="width: 60px;">Size</th>
+                                <th style="width: 60px;">Qty</th>
+                                <th style="width: 70px;">M.R.P.</th>
+                                <th style="width: 70px;">Rate</th>
+                                <th style="width: 90px;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <!-- Rows will be generated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="form-section">
+                <div class="section-title">💰 Totals & Summary</div>
+                <div class="totals-section">
+                    <div class="bank-details">
+                        <h4>🏦 Bank Details (Pre-filled)</h4>
+                        <div class="bank-info">
+                            <p><strong>Bank Name:</strong> UNION BANK OF INDIA</p>
+                            <p><strong>A/c No.:</strong> 014511100004641</p>
+                            <p><strong>IFSC Code:</strong> UBIN0801453</p>
+                        </div>
+                    </div>
+                    <div class="totals-box">
+                        <div class="total-row">
+                            <label>Total:</label>
+                            <input type="number" id="total" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="total-row">
+                            <label>Discount:</label>
+                            <input type="number" id="discount" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="total-row">
+                            <label>SGST:</label>
+                            <input type="number" id="sgst" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="total-row">
+                            <label>CGST:</label>
+                            <input type="number" id="cgst" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="total-row">
+                            <label>Grand Amount:</label>
+                            <input type="number" id="grandTotal" placeholder="0.00" step="0.01" readonly style="background: #e8f5e9; font-weight: bold;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <button class="btn btn-clear" onclick="clearForm()">🗑️ Clear</button>
+                <button class="btn btn-confirm" onclick="confirmForm()">✅ Confirm</button>
+            </div>
+        </div>
+
+        <!-- Preview View -->
+        <div class="preview-container" id="previewView">
+            <div class="invoice-preview" id="invoicePreview">
+                <!-- Invoice content will be generated here -->
+            </div>
+            
+            <!-- Bottom Action Bar -->
+            <div class="preview-action-bar bottom">
+                <h2>📄 Invoice Preview</h2>
+                <div class="preview-buttons">
+                    <button class="btn btn-edit" onclick="editForm()">✏️ Edit</button>
+                    <button class="btn btn-download" onclick="downloadPDF()">📥 Download PDF</button>
+                    <button class="btn btn-new-form-preview" onclick="newForm()">🔄 New Form</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize items table with 20 rows
+        function initializeItemsTable() {
+            const tbody = document.getElementById('itemsTableBody');
+            tbody.innerHTML = '';
+            for (let i = 1; i <= 20; i++) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="sl-no">${i}.</td>
+                        <td><input type="text" id="hsn${i}" placeholder=""></td>
+                        <td><input type="text" id="desc${i}" placeholder="" style="text-align: left;"></td>
+                        <td><input type="text" id="colour${i}" placeholder=""></td>
+                        <td><input type="text" id="size${i}" placeholder=""></td>
+                        <td><input type="number" id="qty${i}" placeholder="" oninput="calculateAmount(${i})"></td>
+                        <td><input type="number" id="mrp${i}" placeholder="" step="0.01"></td>
+                        <td><input type="number" id="rate${i}" placeholder="" step="0.01" oninput="calculateAmount(${i})"></td>
+                        <td><input type="number" id="amount${i}" placeholder="" step="0.01" oninput="calculateTotal()"></td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Calculate amount for a row
+        function calculateAmount(row) {
+            const qty = parseFloat(document.getElementById(`qty${row}`).value) || 0;
+            const rate = parseFloat(document.getElementById(`rate${row}`).value) || 0;
+            const amount = qty * rate;
+            document.getElementById(`amount${row}`).value = amount.toFixed(2);
+            calculateTotal();
+        }
+
+        // Calculate total
+        function calculateTotal() {
+            let total = 0;
+            for (let i = 1; i <= 20; i++) {
+                total += parseFloat(document.getElementById(`amount${i}`).value) || 0;
+            }
+            document.getElementById('total').value = total.toFixed(2);
+            calculateGrandTotal();
+        }
+
+        // Calculate grand total
+        function calculateGrandTotal() {
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const sgst = parseFloat(document.getElementById('sgst').value) || 0;
+            const cgst = parseFloat(document.getElementById('cgst').value) || 0;
+            const grandTotal = total - discount + sgst + cgst;
+            document.getElementById('grandTotal').value = grandTotal.toFixed(2);
+        }
+
+        // Set today's date as default
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('invoiceDate').value = today;
+        }
+
+        // Clear Form
+        function clearForm() {
+            if (confirm('Are you sure you want to clear all fields?')) {
+                document.querySelectorAll('#formView input').forEach(input => {
+                    if (input.type === 'date') {
+                        input.value = new Date().toISOString().split('T')[0];
+                    } else {
+                        input.value = '';
+                    }
+                });
+                document.getElementById('paymentType').value = 'CASH';
+            }
+        }
+
+        // New Form
+        function newForm() {
+            if (confirm('Start a new form? All current data will be lost.')) {
+                document.querySelectorAll('#formView input').forEach(input => {
+                    if (input.type === 'date') {
+                        input.value = new Date().toISOString().split('T')[0];
+                    } else {
+                        input.value = '';
+                    }
+                });
+                document.getElementById('paymentType').value = 'CASH';
+                document.getElementById('formView').classList.remove('hidden');
+                document.getElementById('previewView').classList.remove('active');
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN');
+        }
+
+        // Confirm and show preview
+        function confirmForm() {
+            const invoiceNo = document.getElementById('invoiceNo').value;
+            const invoiceDate = document.getElementById('invoiceDate').value;
+            const paymentType = document.getElementById('paymentType').value;
+            const customerName = document.getElementById('customerName').value;
+            const customerGst = document.getElementById('customerGst').value;
+            const customerState = document.getElementById('customerState').value;
+            const stateCode = document.getElementById('stateCode').value;
+            const transport = document.getElementById('transport').value;
+            const transportQty = document.getElementById('transportQty').value;
+            const customerCell = document.getElementById('customerCell').value;
+            const lrNo = document.getElementById('lrNo').value;
+            const total = document.getElementById('total').value;
+            const discount = document.getElementById('discount').value;
+            const sgst = document.getElementById('sgst').value;
+            const cgst = document.getElementById('cgst').value;
+            const grandTotal = document.getElementById('grandTotal').value;
+
+            // Generate items rows HTML
+            let itemsHtml = '';
+            for (let i = 1; i <= 20; i++) {
+                const hsn = document.getElementById(`hsn${i}`).value;
+                const desc = document.getElementById(`desc${i}`).value;
+                const colour = document.getElementById(`colour${i}`).value;
+                const size = document.getElementById(`size${i}`).value;
+                const qty = document.getElementById(`qty${i}`).value;
+                const mrp = document.getElementById(`mrp${i}`).value;
+                const rate = document.getElementById(`rate${i}`).value;
+                const amount = document.getElementById(`amount${i}`).value;
+
+                itemsHtml += `
+                    <tr style="height: 24px;">
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${i}.</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${hsn}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: left; font-size: 11px;">${desc}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${colour}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${size}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${qty}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${mrp}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px;">${rate}</td>
+                        <td style="border: 1px solid #000; padding: 4px; text-align: right; font-size: 11px;">${amount}</td>
+                    </tr>
+                `;
+            }
+
+            const previewHtml = `
+                <!-- Background Watermark Image - positioned in first 3 columns, rows 4-15 -->
+                <div style="position: absolute; top: 48%; left: 22%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; z-index: 0;">
+                    <img src="image/backgrounduxi.jpeg" style="width: 480px; height: auto;" />
+                </div>
+                
+                <!-- Main Invoice Content -->
+                <div style="position: relative; z-index: 1;">
+                    <!-- Header Row -->
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 8px; width: 35%; font-size: 11px; vertical-align: top;">
+                                <strong>GST TIN No. :</strong> 37AKZPP3919Q3ZS<br>
+                                <strong>Cell :</strong> 9948489988
+                            </td>
+                            <td style="border: 1px solid #000; padding: 8px; width: 30%; text-align: center; vertical-align: middle;">
+                                <strong style="font-size: 16px;">TAX INVOICE</strong><br>
+                                <span style="font-size: 12px;">${paymentType}</span>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 8px; width: 35%; font-size: 11px; vertical-align: top;">
+                                <strong>Invoice No.</strong> ${invoiceNo}<br>
+                                <strong>Date :</strong> ${formatDate(invoiceDate)}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Company & Customer Section -->
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; border-top: none;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 20px 15px; width: 35%; text-align: center; vertical-align: middle;">
+                                <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; font-family: 'Times New Roman', serif;">PRINCE FOOT WEAR</div>
+                                <div style="font-size: 11px; line-height: 1.6;">
+                                    #14-5-17/2, Hanumanpet,<br>
+                                    Andhra Ratna Road,<br>
+                                    <strong>VIJAYAWADA - 520003.</strong>
+                                </div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 10px; width: 65%; font-size: 11px; vertical-align: top;">
+                                <table style="width: 100%; font-size: 11px;">
+                                    <tr><td style="padding: 3px 0; width: 80px;"><strong>To :</strong></td><td style="padding: 3px 0;">${customerName || '........................................................................................................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>GST No. :</strong></td><td style="padding: 3px 0;">${customerGst || '......................................................................................................................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>State :</strong></td><td style="padding: 3px 0;">${customerState || '.............................'} &nbsp;&nbsp;&nbsp; <strong>Code :</strong> ${stateCode || '...................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>Transport :</strong></td><td style="padding: 3px 0;">${transport || '.............................'} &nbsp;&nbsp;&nbsp; <strong>Qty.</strong> ${transportQty || '...................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>Cell :</strong></td><td style="padding: 3px 0;">${customerCell || '.............................'} &nbsp;&nbsp;&nbsp; <strong>L.R. - No.</strong> ${lrNo || '...................'}</td></tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Items Table -->
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; border-top: none;">
+                        <thead>
+                            <tr style="background: #f5f5f5;">
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 5%;">SL.<br>No.</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 8%;">HSN<br>Code</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 32%;">Description of Goods</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 7%;">Colour</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 6%;">Size</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 6%;">Qty.<br>Pair</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 8%;">M.R.P.</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 8%;">Rate</th>
+                                <th style="border: 1px solid #000; padding: 6px; font-size: 10px; width: 12%;">AMOUNT<br><small>Rs. &nbsp;&nbsp;&nbsp; Ps.</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsHtml}
+                        </tbody>
+                    </table>
+
+                    <!-- Footer Section - Bank Details & Totals -->
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; border-top: none;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 10px; width: 50%; vertical-align: top; font-size: 11px;">
+                                <strong style="border-bottom: 1px solid #000; display: inline-block; margin-bottom: 8px;">BANK DETAILS :</strong><br><br>
+                                <table style="font-size: 11px;">
+                                    <tr><td style="padding: 2px 0;"><strong>Bank Name</strong></td><td style="padding: 2px 0;">: UNION BANK OF INDIA</td></tr>
+                                    <tr><td style="padding: 2px 0;"><strong>A/c No.</strong></td><td style="padding: 2px 0;">: 014511100004641</td></tr>
+                                    <tr><td style="padding: 2px 0;"><strong>IFSC Code</strong></td><td style="padding: 2px 0;">: UBIN0801453</td></tr>
+                                </table>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 10px; width: 50%; vertical-align: top; font-size: 11px;">
+                                <table style="width: 100%; font-size: 11px;">
+                                    <tr><td style="padding: 3px 0;"><strong>Total</strong></td><td style="padding: 3px 0; text-align: right;">: ${total || '.....................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>Discount</strong></td><td style="padding: 3px 0; text-align: right;">: ${discount || '.....................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>SGST</strong></td><td style="padding: 3px 0; text-align: right;">: ${sgst || '.....................'}</td></tr>
+                                    <tr><td style="padding: 3px 0;"><strong>CGST</strong></td><td style="padding: 3px 0; text-align: right;">: ${cgst || '.....................'}</td></tr>
+                                    <tr style="border-top: 1px solid #000;"><td style="padding: 5px 0; font-weight: bold;"><strong>Grand Amount</strong></td><td style="padding: 5px 0; text-align: right; font-weight: bold;">: ₹${grandTotal || '.....................'}</td></tr>
+                                </table>
+                                <div style="text-align: right; margin-top: 15px; font-style: italic;">For <strong>Prince Foot Wear</strong></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Terms & Conditions -->
+                    <div style="border: 1px solid #000; border-top: none; padding: 8px; font-size: 10px;">
+                        <strong style="text-decoration: underline;">TERMS AND CONDITIONS:</strong><br>
+                        1. Company is not responsible for any goods shortage as the goods leaves our premises.<br>
+                        2. All disputes subject to VIJAYAWADA Jurisdiction.<br>
+                        3. Goods once sold will not be taken back or exchanged.<br>
+                        4. Interest 24% P.A. would be charged if not paid with 30 days.<br>
+                        5. No claim, No Guarantee No Warranty.
+                    </div>
+
+                    <!-- Signature Section -->
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; border-top: none;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 30px 10px 10px 10px; text-align: center; width: 33%; font-size: 11px;">
+                                <div style="border-top: 1px solid #000; padding-top: 5px;">Prepared by</div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 30px 10px 10px 10px; text-align: center; width: 34%; font-size: 11px;">
+                                <div style="border-top: 1px solid #000; padding-top: 5px;">Checked by</div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 30px 10px 10px 10px; text-align: center; width: 33%; font-size: 11px;">
+                                <div style="border-top: 1px solid #000; padding-top: 5px;">Authorised Signature</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('invoicePreview').innerHTML = previewHtml;
+            document.getElementById('formView').classList.add('hidden');
+            document.getElementById('previewView').classList.add('active');
+            document.getElementById('previewView').classList.add('fade-in');
+        }
+
+        // Edit Form
+        function editForm() {
+            document.getElementById('previewView').classList.remove('active');
+            document.getElementById('formView').classList.remove('hidden');
+            document.getElementById('formView').classList.add('fade-in');
+        }
+
+        // Download PDF - Full A4 size
+        function downloadPDF() {
+            const element = document.getElementById('invoicePreview');
+            const invoiceNo = document.getElementById('invoiceNo').value || 'Invoice';
+            const customerName = document.getElementById('customerName').value || 'Customer';
+            const date = document.getElementById('invoiceDate').value || new Date().toISOString().split('T')[0];
+            
+            const filename = `PrinceFootWear_${invoiceNo}_${customerName.replace(/\s+/g, '_')}_${date}.pdf`;
+
+            // Show loading
+            const downloadBtn = document.querySelector('.btn-download');
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '⏳ Generating PDF...';
+            downloadBtn.disabled = true;
+
+            // Scroll to top of page
+            window.scrollTo(0, 0);
+            
+            // Store original styles
+            const originalWidth = element.style.width;
+            const originalBorder = element.style.border;
+            
+            // Set element to A4 width for capture with visible border
+            element.style.width = '780px';
+            element.style.border = '2px solid #000000';
+            
+            setTimeout(() => {
+                html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    allowTaint: true,
+                    width: 794,
+                    windowWidth: 794
+                }).then(canvas => {
+                    // A4 dimensions in mm
+                    const pdfWidth = 210;
+                    const pdfHeight = 297;
+                    
+                    // Calculate image dimensions with small margin for border visibility
+                    const margin = 5;
+                    const imgWidth = pdfWidth - (margin * 2);
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    
+                    const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+                    
+                    let heightLeft = imgHeight;
+                    let position = margin;
+                    
+                    // Add first page with small margins for border
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 1.0), 'JPEG', margin, position, imgWidth, imgHeight);
+                    heightLeft -= (pdfHeight - margin);
+
+                    // Add additional pages if needed
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(canvas.toDataURL('image/jpeg', 1.0), 'JPEG', margin, position, imgWidth, imgHeight);
+                        heightLeft -= pdfHeight;
+                    }
+
+                    pdf.save(filename);
+                    
+                    // Restore original styles
+                    element.style.width = originalWidth;
+                    element.style.border = originalBorder;
+                    downloadBtn.innerHTML = originalText;
+                    downloadBtn.disabled = false;
+                }).catch(err => {
+                    console.error('PDF Error:', err);
+                    element.style.width = originalWidth;
+                    element.style.border = originalBorder;
+                    downloadBtn.innerHTML = originalText;
+                    downloadBtn.disabled = false;
+                    alert('Error generating PDF. Please try again.');
+                });
+            }, 200);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeItemsTable();
+            setDefaultDate();
+            
+            // Add event listeners for total, discount, sgst, cgst - use 'input' for real-time updates
+            document.getElementById('total').addEventListener('input', calculateGrandTotal);
+            document.getElementById('discount').addEventListener('input', calculateGrandTotal);
+            document.getElementById('sgst').addEventListener('input', calculateGrandTotal);
+            document.getElementById('cgst').addEventListener('input', calculateGrandTotal);
+        });
+    </script>
+</body>
+</html>
